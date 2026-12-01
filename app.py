@@ -11,8 +11,8 @@ PAYMENT_INFO = os.environ.get("PAYMENT_INFO", "Перевод по СБП: ут�
 
 USE_PG = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("postgresql://")
 if USE_PG:
-    import psycopg2
-    import psycopg2.extras
+    import psycopg
+    from psycopg.rows import dict_row
 
 INITIAL_SERIALS = [
     ("9776553", "FrameCard Base • Классическая серия"),
@@ -27,7 +27,7 @@ INITIAL_SERIALS = [
 def get_db():
     if USE_PG:
         url = DATABASE_URL.replace("postgres://", "postgresql://", 1)
-        return psycopg2.connect(url)
+        return psycopg.connect(url, row_factory=dict_row)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     return conn
@@ -37,9 +37,9 @@ def q(sql: str) -> str:
 
 def fetch_all(conn, sql: str, params=()):
     if USE_PG:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        with conn.cursor() as cur:
             cur.execute(q(sql), params)
-            return [dict(r) for r in cur.fetchall()]
+            return list(cur.fetchall())
     rows = conn.execute(sql, params).fetchall()
     return [dict(r) for r in rows]
 
@@ -86,7 +86,8 @@ def init_db():
             created_at TEXT NOT NULL
         )
     """)
-    # Добавляем колонку payment_method в существующую таблицу, если её ещё нет
+    conn.commit()
+
     try:
         execute(conn, "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Наличными'")
         conn.commit()
