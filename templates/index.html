@@ -1,510 +1,670 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FrameCard — Защита пропуска нового уровня</title>
-    <style>
-        :root {
-            --bg: #FFFFFF;
-            --surface: #F5F5F7;
-            --text: #1D1D1F;
-            --muted: #86868B;
-            --accent: #0071E3;
-            --accent-hover: #0077ED;
-            --purple: #6E3AFF;
-            --border: #E5E5EA;
-            --success: #34C759;
-            --warning: #FF9500;
-            --danger: #FF3B30;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); line-height: 1.5; -webkit-font-smoothing: antialiased; }
-        
-        header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border);
-        }
-        .nav {
-            max-width: 1100px; margin: 0 auto; padding: 14px 24px;
-            display: flex; justify-content: space-between; align-items: center;
-        }
-        .logo { font-weight: 700; font-size: 20px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
-        .logo span { color: var(--accent); }
-        .nav-links { display: flex; gap: 20px; align-items: center; }
-        .nav-links a { text-decoration: none; color: var(--text); font-size: 14px; font-weight: 500; opacity: 0.8; transition: 0.2s; }
-        .nav-links a:hover { opacity: 1; color: var(--accent); }
-        .admin-trigger {
-            background: var(--surface); border: 1px solid var(--border); padding: 6px 14px;
-            border-radius: 980px; font-size: 13px; font-weight: 500; cursor: pointer; transition: 0.2s;
-        }
-        .admin-trigger:hover { background: #E8E8ED; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameCard — Официальный магазин и проверка подлинности</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --danger: #d70015;
+      --success: #1b873f;
+      --border: #e5e5ea;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-weight: 700; font-size: 21px; letter-spacing: -0.5px; }
+    .admin-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 14px; border-radius: 980px; font-size: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .admin-btn:hover { border-color: var(--text); color: var(--text); }
+    .container { max-width: 1140px; margin: 0 auto; padding: 32px 20px 80px; }
+    .hero { text-align: center; padding: 16px 0 36px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 50px); margin: 0 0 12px; letter-spacing: -1.2px; }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 640px; margin: 0 auto; line-height: 1.45; }
+    .notice {
+      margin: 18px auto 0; display: inline-block; background: #fff; border: 1px solid var(--border);
+      padding: 8px 18px; border-radius: 980px; font-size: 13px; color: var(--muted);
+    }
 
-        .hero {
-            text-align: center; padding: 72px 24px 56px; max-width: 820px; margin: 0 auto;
-        }
-        .hero-badge {
-            display: inline-block; background: var(--surface); color: var(--accent);
-            font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 980px; margin-bottom: 16px;
-        }
-        .hero h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 700; letter-spacing: -1.5px; line-height: 1.08; margin-bottom: 18px; }
-        .hero p { font-size: 19px; color: var(--muted); max-width: 600px; margin: 0 auto 30px; }
-        .hero-cta {
-            display: inline-block; background: var(--accent); color: #FFF; text-decoration: none;
-            padding: 14px 30px; border-radius: 980px; font-weight: 600; font-size: 16px; transition: 0.2s;
-        }
-        .hero-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    /* Сетка на все 4 модели */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
 
-        .section { max-width: 1100px; margin: 0 auto; padding: 48px 24px; }
-        .section-title { font-size: 32px; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 8px; text-align: center; }
-        .section-sub { color: var(--muted); text-align: center; margin-bottom: 40px; font-size: 16px; }
+    .card {
+      background: var(--card); border-radius: 22px; padding: 22px;
+      border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.06); }
+    
+    /* Контейнер под фото модели */
+    .product-img-box {
+      width: 100%; height: 155px; background: #f5f5f7; border-radius: 14px;
+      margin-bottom: 14px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 1px solid #f0f0f5;
+    }
+    .product-img-box img {
+      width: 100%; height: 100%; object-fit: contain; padding: 10px; transition: transform 0.25s ease;
+    }
+    .card:hover .product-img-box img { transform: scale(1.04); }
 
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        .card {
-            background: var(--surface); border-radius: 24px; padding: 24px;
-            display: flex; flex-direction: column; justify-content: space-between;
-            border: 1px solid transparent; transition: 0.25s;
-        }
-        .card:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(0,0,0,0.06); }
-        .card.limited {
-            background: linear-gradient(145deg, #F5F2FF 0%, #ECE6FF 100%);
-            border: 1px solid rgba(110, 58, 255, 0.25);
-        }
-        .card-img-wrap {
-            width: 100%; height: 180px; border-radius: 16px; background: #FFFFFF;
-            margin-bottom: 18px; display: flex; align-items: center; justify-content: center;
-            overflow: hidden; border: 1px solid rgba(0,0,0,0.04); position: relative;
-        }
-        .card-img-wrap img {
-            width: 100%; height: 100%; object-fit: contain; padding: 12px; transition: 0.3s;
-        }
-        .card:hover .card-img-wrap img { transform: scale(1.04); }
-        .img-fallback {
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            color: var(--muted); font-size: 13px; text-align: center; padding: 12px;
-        }
-        .card-tag {
-            align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase;
-            letter-spacing: 0.5px; padding: 4px 10px; border-radius: 8px;
-            background: #FFF; color: var(--text); margin-bottom: 12px;
-        }
-        .card.limited .card-tag { background: var(--purple); color: #FFF; }
-        .card h3 { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 6px; }
-        .card-desc { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; min-height: 40px; }
-        .card-colors { font-size: 12.5px; color: var(--text); margin-bottom: 18px; }
-        .price { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 14px; }
-        .status-box { font-size: 13px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 4px; }
-        .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-        .dot.green { background: var(--success); }
-        .dot.orange { background: var(--warning); }
-        .dot.red { background: var(--danger); }
+    .pill {
+      display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 980px; margin-bottom: 10px; background: #f2f2f7; color: var(--text);
+    }
+    .pill.purple { background: linear-gradient(135deg, #5e2ced, #2b6cb0); color: #fff; }
+    .card h3 { margin: 0 0 6px; font-size: 19px; }
+    .subtitle { font-size: 13px; color: var(--muted); line-height: 1.4; margin-bottom: 12px; }
+    .meta { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
 
-        .btn-group { display: flex; flex-direction: column; gap: 8px; }
-        .btn {
-            width: 100%; padding: 12px; border-radius: 14px; border: none;
-            font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
-        }
-        .btn-primary { background: var(--accent); color: #FFF; }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-secondary { background: #FFF; color: var(--text); border: 1px solid var(--border); }
-        .btn-secondary:hover { background: #EBEBF0; }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .card.limited .btn-primary { background: var(--purple); }
+    /* Плашки наличия и предзаказов */
+    .status-badges { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .badge-row {
+      font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .badge-stock-yes { background: #e8f8ed; color: var(--success); }
+    .badge-stock-no { background: #f2f2f7; color: var(--muted); }
+    .badge-pre-yes { background: #e8f2ff; color: var(--accent); }
+    .badge-pre-no { background: #ffe5e7; color: var(--danger); }
 
-        .verify-box {
-            background: var(--surface); border-radius: 28px; padding: 44px 24px;
-            text-align: center; max-width: 680px; margin: 20px auto 60px;
-        }
-        .verify-form { display: flex; gap: 10px; max-width: 440px; margin: 24px auto 0; }
-        .verify-form input {
-            flex: 1; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--border);
-            font-size: 16px; outline: none; background: #FFF;
-        }
-        .verify-form input:focus { border-color: var(--accent); }
-        .verify-result { margin-top: 20px; font-size: 15px; font-weight: 600; min-height: 24px; }
+    .price { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      width: 100%; padding: 11px; border: none; border-radius: 12px; font-size: 13px; font-weight: 600;
+      background: var(--accent); color: #fff; cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn.secondary { background: #1d1d1f; color: #fff; }
+    .btn.secondary:hover:not(:disabled) { background: #3a3a3c; }
+    .btn:disabled { background: #e5e5ea; color: #8e8e93; cursor: not-allowed; }
 
-        .modal-backdrop {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-            backdrop-filter: blur(6px); z-index: 200; align-items: center; justify-content: center; padding: 16px;
-        }
-        .modal {
-            background: #FFF; border-radius: 24px; max-width: 480px; width: 100%;
-            padding: 28px; box-shadow: 0 24px 48px rgba(0,0,0,0.18); max-height: 92vh; overflow-y: auto;
-        }
-        .modal.wide { max-width: 820px; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .close-btn { background: var(--surface); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; }
-        .field { margin-bottom: 14px; text-align: left; }
-        .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
-        .field input, .field select {
-            width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); font-size: 15px; background: #FFF;
-        }
+    /* Проверка подлинности в самом конце сайта */
+    .verify-box {
+      margin-top: 44px; background: var(--card); border-radius: 22px; padding: 28px;
+      border: 1px solid var(--border);
+    }
+    .verify-box h2 { margin: 0 0 8px; font-size: 22px; }
+    .verify-box p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .verify-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .verify-row input {
+      width: 260px; max-width: 100%; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--border); font-size: 16px; letter-spacing: 1px;
+    }
+    .verify-row button {
+      padding: 12px 24px; border-radius: 12px; border: none; background: var(--text);
+      color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .verify-status {
+      font-size: 15px; font-weight: 700; padding: 10px 18px; border-radius: 12px;
+      display: none; align-items: center; gap: 8px;
+    }
+    .verify-status.real { display: inline-flex; background: #e8f8ed; color: var(--success); border: 1px solid #b7ebc6; }
+    .verify-status.fake { display: inline-flex; background: #ffe5e7; color: var(--danger); border: 1px solid #ffccd0; }
 
-        .pay-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .pay-option {
-            border: 1.5px solid var(--border); border-radius: 14px; padding: 12px;
-            cursor: pointer; text-align: center; transition: 0.2s; background: #FFF;
-        }
-        .pay-option.active {
-            border-color: var(--accent); background: #F0F7FF;
-        }
-        .pay-option strong { display: block; font-size: 14px; margin-bottom: 2px; }
-        .pay-option span { font-size: 12px; color: var(--muted); }
-        .online-pay-card {
-            display: none; background: #F5F5F7; border: 1px solid var(--border);
-            border-radius: 14px; padding: 14px; margin-top: 10px; font-size: 13.5px;
-        }
-        .online-pay-card.visible { display: block; }
-        .pay-amount { font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
-        .pay-details {
-            background: #FFF; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--accent);
-            font-weight: 600; margin: 8px 0; user-select: all; word-break: break-word;
-        }
+    /* Модальные окна */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      position: relative; background: #fff; border-radius: 24px; padding: 28px; width: 100%; max-width: 440px;
+      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .close-x {
+      position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+      border-radius: 50%; border: none; background: #f2f2f7; color: var(--text);
+      font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .close-x:hover { background: #e5e5ea; }
+    .modal h3 { margin: 0 0 6px; font-size: 21px; padding-right: 28px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--border); font-size: 14px;
+    }
 
-        .admin-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-        .admin-table th, .admin-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-        .admin-input-sm { width: 65px; padding: 6px; border-radius: 8px; border: 1px solid var(--border); }
-        .badge-status { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--surface); display: inline-block; }
-        .badge-status.paid { background: #E3F9E5; color: #1B7A2B; }
-        .badge-status.wait { background: #FFF3D6; color: #9A6700; }
+    /* Блок выбора способа оплаты */
+    .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pay-card {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+      cursor: pointer; text-align: center; transition: 0.15s; background: #fff;
+    }
+    .pay-card.active { border-color: var(--accent); background: #f0f7ff; }
+    .pay-card b { display: block; font-size: 13px; color: var(--text); }
+    .pay-card span { font-size: 11px; color: var(--muted); }
+    .online-box {
+      display: none; margin-top: 10px; background: #f5f5f7; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 13px;
+    }
+    .online-box.show { display: block; }
+    .online-requisites {
+      background: #fff; border: 1px dashed var(--accent); border-radius: 9px;
+      padding: 9px 11px; font-weight: 600; margin: 7px 0; user-select: all; word-break: break-word;
+    }
 
-        footer { text-align: center; padding: 32px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
-    </style>
+    .success-screen { text-align: center; padding: 18px 6px 8px; }
+    .success-icon {
+      width: 56px; height: 56px; border-radius: 50%; background: #e8f8ed; color: var(--success);
+      font-size: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-weight: bold;
+    }
+    .success-screen h3 { margin: 0 0 10px; font-size: 22px; padding-right: 0; }
+    .success-screen p { color: var(--text); font-size: 15px; line-height: 1.5; margin: 0; }
+
+    /* Админ-панель */
+    .admin-panel {
+      display: none; margin-top: 32px; background: #fff; border-radius: 22px; padding: 24px;
+      border: 2px solid var(--text);
+    }
+    .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0 20px; }
+    .stat-box { background: #f5f5f7; padding: 12px 16px; border-radius: 14px; flex: 1; min-width: 130px; }
+    .stat-box small { color: var(--muted); font-size: 12px; display: block; }
+    .stat-box b { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .mini-btn { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: #f5f5f7; cursor: pointer; font-weight: 600; font-size: 12px; }
+    .mini-btn:hover { background: #e5e5ea; }
+    .badge-type { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .type-buy { background: #e8f2ff; color: #0071e3; }
+    .type-pre { background: #fff4e5; color: #b25e09; }
+    .num-inp { width: 60px; padding: 5px; border-radius: 8px; border: 1px solid var(--border); text-align: center; font-weight: 600; }
+  </style>
 </head>
 <body>
 
 <header>
-    <div class="nav">
-        <div class="logo">Frame<span>Card</span></div>
-        <div class="nav-links">
-            <a href="#models">Модели</a>
-            <a href="#verify">Проверка подлинности</a>
-            <button class="admin-trigger" onclick="openAdminModal()">Панель владельца</button>
-        </div>
-    </div>
+  <div class="logo">FrameCard</div>
+  <button class="admin-btn" onclick="openAdmin()">Панель владельца</button>
 </header>
 
-<section class="hero">
-    <div class="hero-badge">Точная 3D-печать • Серия 2026</div>
-    <h1>Твой пропуск.<br>Под надёжной защитой.</h1>
-    <p>Инженерные держатели для карт доступа с фиксирующими заглушками. Выбери модель под свой ритм, оформи покупку или предзаказ.</p>
-    <a href="#models" class="hero-cta">Выбрать FrameCard</a>
-</section>
+<div class="container">
+  <section class="hero">
+    <h1>Точность в каждой линии.</h1>
+    <p>Продуманная защита школьного пропуска. Закруглённые края, надёжные заглушки-фиксаторы и 3D-печать высокой точности.</p>
+    <div class="notice">Старые модели без бренда сняты с производства • Открыты предзаказы</div>
+  </section>
 
-<section id="models" class="section">
-    <h2 class="section-title">Линейка моделей</h2>
-    <p class="section-sub">Актуальное наличие и открытые слоты на следующую партию печати</p>
-    <div id="products-grid" class="grid"></div>
-</section>
+  <!-- Все 4 модели сразу отрисованы -->
+  <section class="grid" id="productsGrid"></section>
 
-<section id="verify" class="section">
-    <div class="verify-box">
-        <h2 class="section-title" style="font-size: 28px;">Проверка оригинальности</h2>
-        <p style="color: var(--muted); font-size: 15px; margin-top: 8px;">Введите индивидуальный серийный номер с вкладыша или корпуса держателя</p>
-        <div class="verify-form">
-            <input type="text" id="serial-input" placeholder="Например: 9776553" maxlength="20">
-            <button class="btn btn-primary" style="width: auto; padding: 0 24px;" onclick="verifySerial()">Проверить</button>
-        </div>
-        <div id="verify-result" class="verify-result"></div>
+  <!-- Закрытая админ-панель (видна только владельцу после ввода пароля) -->
+  <section class="admin-panel" id="adminPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2 style="margin:0;">Панель управления владельца</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="mini-btn" onclick="refreshAdmin()">Обновить данные</button>
+        <button class="mini-btn" onclick="closeAdmin()">Выйти</button>
+      </div>
     </div>
-</section>
 
-<footer>
-    FrameCard © 2026 • Официальный магазин и реестр серийных номеров
-</footer>
-
-<div id="order-modal" class="modal-backdrop">
-    <div class="modal">
-        <div class="modal-header">
-            <h3 id="modal-title">Оформление</h3>
-            <button class="close-btn" onclick="closeModal('order-modal')">×</button>
-        </div>
-        <form id="order-form" onsubmit="submitOrder(event)">
-            <input type="hidden" id="order-product-id">
-            <input type="hidden" id="order-type">
-            <input type="hidden" id="order-payment-method" value="Наличными">
-
-            <div class="field">
-                <label>Выбранная модель</label>
-                <input type="text" id="order-product-display" readonly style="background: var(--surface); font-weight: 600;">
-            </div>
-            <div class="field">
-                <label>Цвет корпуса</label>
-                <select id="order-color"></select>
-            </div>
-            <div class="field">
-                <label>Ваше имя / Класс</label>
-                <input type="text" id="order-name" placeholder="Например: Алексей, 7А" required>
-            </div>
-            <div class="field">
-                <label>Телефон или Telegram для связи</label>
-                <input type="text" id="order-phone" placeholder="+7 999 000-00-00 или @username" required>
-            </div>
-
-            <div class="field">
-                <label>Способ оплаты</label>
-                <div class="pay-switch">
-                    <div class="pay-option active" id="pay-opt-cash" onclick="selectPayment('Наличными')">
-                        <strong>Наличными</strong>
-                        <span>При получении</span>
-                    </div>
-                    <div class="pay-option" id="pay-opt-online" onclick="selectPayment('Онлайн (СБП)')">
-                        <strong>Онлайн-оплата</strong>
-                        <span>Перевод СБП</span>
-                    </div>
-                </div>
-
-                <div class="online-pay-card" id="online-pay-box">
-                    <div class="pay-amount">К оплате: <span id="pay-sum-display">0 ₽</span></div>
-                    <div style="color: var(--muted);">Переведите сумму по реквизитам ниже и в сообщении к переводу напишите своё имя:</div>
-                    <div class="pay-details">{{ payment_info }}</div>
-                    <div style="font-size: 12px; color: var(--muted);">После перевода нажмите «Подтвердить» — заказ сразу появится в базе на проверку.</div>
-                </div>
-            </div>
-
-            <div class="field">
-                <label>Комментарий (необязательно)</label>
-                <input type="text" id="order-comment" placeholder="Удобное время передачи или пожелания">
-            </div>
-            <button type="submit" id="order-submit-btn" class="btn btn-primary">Подтвердить</button>
-        </form>
+    <div class="stats-row">
+      <div class="stat-box"><small>Всего заявок</small><b id="statTotal">0</b></div>
+      <div class="stat-box"><small>Покупок</small><b id="statBuy">0</b></div>
+      <div class="stat-box"><small>Предзаказов</small><b id="statPre">0</b></div>
+      <div class="stat-box"><small>Сумма заказов</small><b id="statSum">0 ₽</b></div>
     </div>
+
+    <h4 style="margin:0 0 8px;">Управление количеством в наличии и лимитом предзаказов</h4>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Модель</th>
+            <th>В наличии (шт.)</th>
+            <th>Осталось мест на предзаказ</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody id="adminProductsTable"></tbody>
+      </table>
+    </div>
+
+    <h4 style="margin-top:24px;">Все заказы и предзаказы (<span id="orderCount">0</span>)</h4>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Время</th>
+            <th>Тип</th>
+            <th>Имя и телефон</th>
+            <th>Модель и цвет</th>
+            <th>Оплата</th>
+            <th>Комментарий</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="ordersTable"></tbody>
+      </table>
+    </div>
+
+    <h4 style="margin-top:24px;">База подлинных серийных номеров</h4>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <input type="text" id="newSerialCode" placeholder="Код (например 9776554)" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border);" />
+      <input type="text" id="newSerialInfo" placeholder="Описание модели" style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); flex:1; min-width:180px;" />
+      <button class="mini-btn" onclick="addSerial()">+ Добавить код</button>
+    </div>
+    <div id="adminSerialsList" style="font-size:12px; color:var(--muted);"></div>
+  </section>
+
+  <!-- Проверка подлинности в самом конце сайта -->
+  <section class="verify-box">
+    <h2>Проверка подлинности FrameCard</h2>
+    <p>Введите серийный номер с упаковки или штрихкода, чтобы проверить оригинальность держателя.</p>
+    <div class="verify-row">
+      <input type="text" id="serialInput" placeholder="Введите серийный номер..." />
+      <button onclick="checkSerial()">Проверить</button>
+      <div class="verify-status" id="verifyStatus"></div>
+    </div>
+  </section>
 </div>
 
-<div id="admin-modal" class="modal-backdrop">
-    <div class="modal wide">
-        <div class="modal-header">
-            <h3>Управление FrameCard</h3>
-            <button class="close-btn" onclick="closeModal('admin-modal')">×</button>
-        </div>
-        <div id="admin-login-box">
-            <div class="field">
-                <label>PIN-код владельца</label>
-                <input type="password" id="admin-pin-input" placeholder="Введите PIN">
-            </div>
-            <button class="btn btn-primary" onclick="loadAdminData()">Войти</button>
-        </div>
-        <div id="admin-panel-box" style="display: none;">
-            <h4 style="margin-bottom: 8px;">Склад и слоты предзаказа</h4>
-            <div id="admin-products-list"></div>
+<!-- Модальное окно анкеты и плашки "Спасибо за покупку" -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal()" title="Закрыть">×</button>
 
-            <h4 style="margin: 24px 0 8px;">Серийные номера оригиналов</h4>
-            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                <input type="text" id="new-serial-code" placeholder="Новый код (напр. 9778001)" style="padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); flex: 1;">
-                <input type="text" id="new-serial-info" placeholder="Описание модели и партии" style="padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); flex: 2;">
-                <button class="btn btn-primary" style="width: auto; padding: 8px 16px;" onclick="addSerial()">Добавить</button>
-            </div>
-            <div id="admin-serials-list" style="max-height: 150px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; padding: 8px;"></div>
+    <div id="orderFormBlock">
+      <h3 id="modalTitle">Оформление</h3>
+      <div class="modal-sub" id="modalSub">Введите имя и телефон</div>
+      <input type="hidden" id="orderProductId" />
+      <input type="hidden" id="orderType" />
+      <input type="hidden" id="orderPaymentMethod" value="Наличными" />
 
-            <h4 style="margin: 24px 0 8px;">Заказы и предзаказы</h4>
-            <div id="admin-orders-list" style="overflow-x: auto;"></div>
+      <div class="field">
+        <label>Ваше имя *</label>
+        <input type="text" id="custName" placeholder="Например: Максим" />
+      </div>
+      <div class="field">
+        <label>Номер телефона *</label>
+        <input type="tel" id="custPhone" placeholder="+7 (999) 000-00-00" />
+      </div>
+      <div class="field">
+        <label>Выберите цвет</label>
+        <select id="custColor"></select>
+      </div>
+
+      <div class="field">
+        <label>Способ оплаты</label>
+        <div class="pay-methods">
+          <div class="pay-card active" id="payCash" onclick="setPayment('Наличными')">
+            <b>Наличными</b>
+            <span>При получении</span>
+          </div>
+          <div class="pay-card" id="payOnline" onclick="setPayment('Онлайн (СБП)')">
+            <b>Онлайн (СБП)</b>
+            <span>Перевод на карту</span>
+          </div>
         </div>
+        <div class="online-box" id="onlineBox">
+          <div>К переводу: <b id="onlinePrice" style="color:var(--accent);">0 ₽</b></div>
+          <div class="online-requisites">{{ payment_info }}</div>
+          <div style="font-size:11.5px; color:var(--muted);">Укажите ваше имя в комментарии к переводу и нажмите кнопку ниже.</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Комментарий (необязательно)</label>
+        <textarea id="custComment" rows="2" placeholder="Класс, корпус или заметка"></textarea>
+      </div>
+      <button class="btn" id="submitOrderBtn" style="margin-top:8px;" onclick="submitOrder()">Отправить</button>
     </div>
+
+    <div id="orderSuccessBlock" class="success-screen" style="display:none;">
+      <div class="success-icon">✓</div>
+      <h3>Спасибо за покупку!</h3>
+      <p>Оператор свяжется с вами в течение дня и уточнит детали заказа.</p>
+    </div>
+  </div>
 </div>
 
 <script>
-    let currentPin = "";
+  // Начальные данные (сразу показывают все 4 модели даже до ответа сервера)
+  let productsCache = [
+    { id: "compact", name: "FrameCard Compact", subtitle: "Базовая защита пропуска • Облегчённый корпус", price: 50, stock: 0, preorder_left: 8, colors: "Стандартный", tag: "Базовая" },
+    { id: "base", name: "FrameCard Base", subtitle: "Закруглённые края • 1 заглушка-фиксатор • Гарантия 3 дня", price: 100, stock: 0, preorder_left: 14, colors: "Синий, Голубой, Красный", tag: "Популярная" },
+    { id: "max", name: "FrameCard Max", subtitle: "Усиленный рельефный корпус • 3 заглушки • Гарантия 7 дней", price: 150, stock: 0, preorder_left: 4, colors: "Титан, Чёрный, Синий", tag: "Прочность" },
+    { id: "max_purple", name: "FrameCard Max Фиолетовый", subtitle: "Эксклюзивный драконий перелив • 3 заглушки • Гарантия 7 дней", price: 200, stock: 0, preorder_left: 0, colors: "Фиолетовый (Dragon Color)", tag: "Лимитированная" }
+  ];
 
-    async function fetchProducts() {
-        const res = await fetch('/api/products');
-        const products = await res.json();
-        const grid = document.getElementById('products-grid');
-        grid.innerHTML = products.map(p => {
-            const isLimited = p.id === 'max_purple';
-            const inStockText = p.stock > 0
-                ? `<span><i class="dot green"></i>В наличии: <b>${p.stock} шт.</b></span>`
-                : `<span><i class="dot red"></i>Нет в наличии</span>`;
-            const preorderText = p.preorder_left > 0
-                ? `<span><i class="dot orange"></i>Предзаказ: <b>${p.preorder_left} мест</b></span>`
-                : `<span><i class="dot red"></i>Предзаказ закрыт</span>`;
+  // Локальный резервный список настоящих кодов (если файл открыт без Python-сервера)
+  const FALLBACK_VALID_CODES = ["9776553", "9777553", "9775101", "9776102", "9777701", "9777702", "9777703"];
+  let savedPin = "";
 
-            return `
-                <div class="card ${isLimited ? 'limited' : ''}">
-                    <div>
-                        <div class="card-img-wrap">
-                            <img src="/static/images/${p.id}.png" alt="${p.name}"
-                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                            <div class="img-fallback">
-                                <strong style="color: var(--text); margin-bottom: 4px;">${p.name}</strong>
-                                <span>Фото скоро появится</span>
-                            </div>
-                        </div>
-                        <span class="card-tag">${p.tag}</span>
-                        <h3>${p.name}</h3>
-                        <p class="card-desc">${p.subtitle}</p>
-                        <p class="card-colors"><b>Цвета:</b> ${p.colors}</p>
-                    </div>
-                    <div>
-                        <div class="price">${p.price} ₽</div>
-                        <div class="status-box">${inStockText}${preorderText}</div>
-                        <div class="btn-group">
-                            <button class="btn btn-primary" ${p.stock <= 0 ? 'disabled' : ''}
-                                onclick="openOrderModal('${p.id}', '${p.name}', ${p.price}, '${p.colors}', 'Покупка')">
-                                Купить сейчас
-                            </button>
-                            <button class="btn btn-secondary" ${p.preorder_left <= 0 ? 'disabled' : ''}
-                                onclick="openOrderModal('${p.id}', '${p.name}', ${p.price}, '${p.colors}', 'Предзаказ')">
-                                Оформить предзаказ
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
+  function renderProducts(list) {
+    const grid = document.getElementById("productsGrid");
+    grid.innerHTML = list.map(p => {
+      const hasStock = p.stock > 0;
+      const hasPreorder = p.preorder_left > 0;
+      const isPurple = p.id === "max_purple";
 
-    function openOrderModal(id, name, price, colorsStr, type) {
-        document.getElementById('order-product-id').value = id;
-        document.getElementById('order-type').value = type;
-        document.getElementById('modal-title').innerText = `${type}: ${name}`;
-        document.getElementById('order-product-display').value = `${name} — ${price} ₽`;
-        document.getElementById('pay-sum-display').innerText = `${price} ₽`;
-
-        selectPayment('Наличными');
-
-        const select = document.getElementById('order-color');
-        const colors = colorsStr.split(',').map(c => c.trim());
-        select.innerHTML = colors.map(c => `<option value="${c}">${c}</option>`).join('');
-
-        document.getElementById('order-modal').style.display = 'flex';
-    }
-
-    function selectPayment(method) {
-        document.getElementById('order-payment-method').value = method;
-        const cashOpt = document.getElementById('pay-opt-cash');
-        const onlineOpt = document.getElementById('pay-opt-online');
-        const onlineBox = document.getElementById('online-pay-box');
-        const submitBtn = document.getElementById('order-submit-btn');
-
-        if (method === 'Онлайн (СБП)') {
-            onlineOpt.classList.add('active');
-            cashOpt.classList.remove('active');
-            onlineBox.classList.add('visible');
-            submitBtn.innerText = 'Я перевёл • Подтвердить заказ';
-        } else {
-            cashOpt.classList.add('active');
-            onlineOpt.classList.remove('active');
-            onlineBox.classList.remove('visible');
-            submitBtn.innerText = 'Подтвердить заказ';
-        }
-    }
-
-    function closeModal(id) {
-        document.getElementById(id).style.display = 'none';
-    }
-
-    async function submitOrder(e) {
-        e.preventDefault();
-        const payload = {
-            product_id: document.getElementById('order-product-id').value,
-            order_type: document.getElementById('order-type').value,
-            color: document.getElementById('order-color').value,
-            customer_name: document.getElementById('order-name').value,
-            phone: document.getElementById('order-phone').value,
-            payment_method: document.getElementById('order-payment-method').value,
-            comment: document.getElementById('order-comment').value
-        };
-        const res = await fetch('/api/order', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data.ok) {
-            alert(`Готово! Ваш ${payload.order_type.toLowerCase()} принят.`);
-            document.getElementById('order-form').reset();
-            closeModal('order-modal');
-            fetchProducts();
-        } else {
-            alert(data.error || 'Ошибка оформления');
-        }
-    }
-
-    async function verifySerial() {
-        const code = document.getElementById('serial-input').value;
-        const box = document.getElementById('verify-result');
-        const res = await fetch('/api/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code })
-        });
-        const data = await res.json();
-        if (data.authentic) {
-            box.style.color = 'var(--success)';
-            box.innerText = `✓ Оригинальный FrameCard подтверждён (${data.info})`;
-        } else {
-            box.style.color = 'var(--danger)';
-            box.innerText = '✕ Серийный номер не найден в базе оригинальной продукции';
-        }
-    }
-
-    function openAdminModal() {
-        document.getElementById('admin-modal').style.display = 'flex';
-    }
-
-    async function loadAdminData() {
-        const pin = document.getElementById('admin-pin-input').value || currentPin;
-        const res = await fetch('/api/admin/data', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ pin })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-            alert('Неверный PIN-код');
-            return;
-        }
-        currentPin = pin;
-        document.getElementById('admin-login-box').style.display = 'none';
-        document.getElementById('admin-panel-box').style.display = 'block';
-
-        document.getElementById('admin-products-list').innerHTML = `
-            <table class="admin-table">
-                <tr><th>Модель</th><th>В наличии</th><th>Мест предзаказа</th><th></th></tr>
-                ${data.products.map(p => `
-                    <tr>
-                        <td><b>${p.name}</b></td>
-                        <td><input type="number" id="st-${p.id}" class="admin-input-sm" value="${p.stock}"></td>
-                        <td><input type="number" id="pr-${p.id}" class="admin-input-sm" value="${p.preorder_left}"></td>
-                        <td><button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;" onclick="saveProduct('${p.id}')">Сохранить</button></td>
-                    </tr>
-                `).join('')}
-            </table>
-        `;
-
-        document.getElementById('admin-serials-list').innerHTML = data.serials.map(s => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: 13px;">
-                <span><b>${s.code}</b> — ${s.info}</span>
-                <button onclick="deleteSerial('${s.code}')" style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:600;">Удалить</button>
+      return `
+        <div class="card">
+          <div>
+            <div class="product-img-box">
+              <img src="/static/images/${p.id}.png" alt="${p.name}" onerror="this.parentElement.style.display='none'">
             </div>
-        `).join('');
+            <span class="pill ${isPurple ? 'purple' : ''}">${p.tag || 'FrameCard'}</span>
+            <h3>${p.name}</h3>
+            <div class="subtitle">${p.subtitle}</div>
+            <div class="meta">Цвет: ${p.colors}</div>
+          </div>
+          <div>
+            <div class="status-badges">
+              <div class="badge-row ${hasStock ? 'badge-stock-yes' : 'badge-stock-no'}">
+                <span>В наличии:</span>
+                <span>${hasStock ? p.stock + ' шт.' : 'Нет в наличии'}</span>
+              </div>
+              <div class="badge-row ${hasPreorder ? 'badge-pre-yes' : 'badge-pre-no'}">
+                <span>Предзаказы:</span>
+                <span>${hasPreorder ? 'можно ещё ' + p.preorder_left + ' шт.' : 'места закончились'}</span>
+              </div>
+            </div>
 
-        document.getElementById('admin-orders-list').innerHTML = data.orders.length === 0
-            ? '<p style="color:var(--muted); font-size:13px;">Заказов пока нет.</p>'
-            : `<table class="admin-table">
-                <tr><th>Тип</th><th>Модель / Цвет</th><th>Оплата</th><th>Клиент</th><th>Статус</th><th>Действие</th></tr>
-                ${data.orders.map(o => {
-                    const isPaid = o.status === 'Оплачен' || o.status === 'Выдан';
-                    const isWait = o.status === 'Ждёт проверки оплаты';
-                    const badgeClass = isPaid ? 'paid' : (isWait ? 'wait' : '');
-                    return `
-                    <tr>
-                        <td><b>${o.order_type}</b><br><span style="color:var(--muted);font-size:11px;">${o.created_at}</span></td>
-                        <td>${o.product_name} (${o.price} ₽)<br><span style="color:var(--muted);">${o.color}</span></td>
-                        <td><b>${o.payment_method || 'Наличными'}</b></td>
-                        <td>${o.customer_name}<br>${o.phone}<br><i style="color:var(--muted);">${o.comment || ''}</i></td>
-                        <td><span class="badge-status ${badgeClass}">${o.status}</span></td>
-                        <td style="white-space: nowrap;">
-                            <button onclick="setOrderStatus(${o.id}, 'Оплачен')" style="cursor:pointer; margin-right:4px;" title="Подтвердить оплату">💳</button>
-                            <button onclick="setOrderStatus(${o.id}, 'Выдан')" style="cursor:pointer; margin-right:4px;" title="Отметить выданным">✅</button>
-                            <button onclick="setOrderStatus(${o.id}, 'DELETE')" style="cursor:pointer; color:red;" title="Удалить">🗑</button>
-                        </td>
-                    </tr>
-                `}).join('')}
-            </table>`;
+            <div class="price">${p.price} ₽</div>
+
+            <div class="btn-group">
+              <button class="btn" ${!hasStock ? 'disabled' : ''} onclick="openOrder('${p.id}', 'Покупка')">
+                ${hasStock ? 'Купить сейчас' : 'Нет в наличии'}
+              </button>
+              <button class="btn secondary" ${!hasPreorder ? 'disabled' : ''} onclick="openOrder('${p.id}', 'Предзаказ')">
+                ${hasPreorder ? 'Оформить предзаказ' : 'Предзаказы закрыты'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function loadProducts() {
+    try {
+      if (window.location.protocol === "file:") return;
+      const res = await fetch("/api/products");
+      if (!res.ok) return;
+      productsCache = await res.json();
+      renderProducts(productsCache);
+    } catch (e) {}
+  }
+
+  function openOrder(id, type) {
+    const p = productsCache.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("orderFormBlock").style.display = "block";
+    document.getElementById("orderSuccessBlock").style.display = "none";
+
+    document.getElementById("orderProductId").value = p.id;
+    document.getElementById("orderType").value = type;
+    document.getElementById("modalTitle").innerText = `${type}: ${p.name}`;
+    document.getElementById("modalSub").innerText = `Стоимость: ${p.price} ₽`;
+    document.getElementById("onlinePrice").innerText = `${p.price} ₽`;
+
+    setPayment("Наличными");
+
+    const colorSel = document.getElementById("custColor");
+    colorSel.innerHTML = p.colors.split(",").map(c => `<option value="${c.trim()}">${c.trim()}</option>`).join("");
+    document.getElementById("orderModal").style.display = "flex";
+  }
+
+  function setPayment(method) {
+    document.getElementById("orderPaymentMethod").value = method;
+    const cashCard = document.getElementById("payCash");
+    const onlineCard = document.getElementById("payOnline");
+    const onlineBox = document.getElementById("onlineBox");
+    const btn = document.getElementById("submitOrderBtn");
+
+    if (method === "Онлайн (СБП)") {
+      onlineCard.classList.add("active");
+      cashCard.classList.remove("active");
+      onlineBox.classList.add("show");
+      btn.innerText = "Я перевёл • Отправить";
+    } else {
+      cashCard.classList.add("active");
+      onlineCard.classList.remove("active");
+      onlineBox.classList.remove("show");
+      btn.innerText = "Отправить";
+    }
+  }
+
+  function closeModal() {
+    document.getElementById("orderModal").style.display = "none";
+  }
+
+  async function submitOrder() {
+    const payload = {
+      product_id: document.getElementById("orderProductId").value,
+      order_type: document.getElementById("orderType").value,
+      customer_name: document.getElementById("custName").value,
+      phone: document.getElementById("custPhone").value,
+      color: document.getElementById("custColor").value,
+      payment_method: document.getElementById("orderPaymentMethod").value,
+      comment: document.getElementById("custComment").value
+    };
+
+    if (!payload.customer_name.trim() || !payload.phone.trim()) {
+      alert("Пожалуйста, введите имя и телефон.");
+      return;
     }
 
-    async function saveProduct(pid) {
-        const stock = document.getElementById(`st-${pid}`).value;
-        const preorder_left =
+    if (window.location.protocol === "file:") {
+      const item = productsCache.find(x => x.id === payload.product_id);
+      if (item && payload.order_type === "Предзаказ" && item.preorder_left > 0) item.preorder_left--;
+      if (item && payload.order_type === "Покупка" && item.stock > 0) item.stock--;
+      renderProducts(productsCache);
+      document.getElementById("orderFormBlock").style.display = "none";
+      document.getElementById("orderSuccessBlock").style.display = "block";
+      return;
+    }
+
+    const res = await fetch("/api/order", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      alert(data.error || "Ошибка при отправке");
+      return;
+    }
+
+    document.getElementById("custName").value = "";
+    document.getElementById("custPhone").value = "";
+    document.getElementById("custComment").value = "";
+
+    document.getElementById("orderFormBlock").style.display = "none";
+    document.getElementById("orderSuccessBlock").style.display = "block";
+
+    await loadProducts();
+    if (savedPin) await refreshAdmin();
+  }
+
+  async function checkSerial() {
+    const code = document.getElementById("serialInput").value.trim();
+    const statusEl = document.getElementById("verifyStatus");
+
+    statusEl.className = "verify-status";
+    statusEl.innerText = "Проверяем...";
+    statusEl.style.display = "inline-flex";
+
+    if (!code) {
+      statusEl.className = "verify-status fake";
+      statusEl.innerText = "✕ Не подлинный";
+      return;
+    }
+
+    if (window.location.protocol === "file:") {
+      if (FALLBACK_VALID_CODES.includes(code)) {
+        statusEl.className = "verify-status real";
+        statusEl.innerText = "✓ Настоящий";
+      } else {
+        statusEl.className = "verify-status fake";
+        statusEl.innerText = "✕ Не подлинный";
+      }
+      return;
+    }
+
+    const res = await fetch("/api/verify", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({code})
+    });
+    const data = await res.json();
+    if (data.authentic) {
+      statusEl.className = "verify-status real";
+      statusEl.innerText = "✓ Настоящий" + (data.info ? ` (${data.info})` : "");
+    } else {
+      statusEl.className = "verify-status fake";
+      statusEl.innerText = "✕ Не подлинный";
+    }
+  }
+
+  async function openAdmin() {
+    const pin = prompt("Введите пароль владельца:");
+    if (!pin) return;
+    savedPin = pin;
+    await refreshAdmin();
+  }
+
+  function closeAdmin() {
+    savedPin = "";
+    document.getElementById("adminPanel").style.display = "none";
+  }
+
+  async function refreshAdmin() {
+    if (!savedPin) return;
+    if (window.location.protocol === "file:") {
+      alert("Админ-панель работает при запуске через app.py (локально через python app.py или на Render).");
+      return;
+    }
+    const res = await fetch("/api/admin/data", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: savedPin})
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      alert("Неверный пароль");
+      savedPin = "";
+      return;
+    }
+
+    document.getElementById("adminPanel").style.display = "block";
+
+    document.getElementById("adminProductsTable").innerHTML = data.products.map(p => `
+      <tr>
+        <td><b>${p.name}</b><br><small>${p.price} ₽</small></td>
+        <td><input class="num-inp" type="number" min="0" id="st_${p.id}" value="${p.stock}" /> шт.</td>
+        <td><input class="num-inp" type="number" min="0" id="pr_${p.id}" value="${p.preorder_left}" /> шт.</td>
+        <td><button class="mini-btn" onclick="saveProduct('${p.id}')">Сохранить</button></td>
+      </tr>
+    `).join("");
+
+    const orders = data.orders;
+    document.getElementById("orderCount").innerText = orders.length;
+    document.getElementById("statTotal").innerText = orders.length;
+    document.getElementById("statBuy").innerText = orders.filter(o => o.order_type === "Покупка").length;
+    document.getElementById("statPre").innerText = orders.filter(o => o.order_type === "Предзаказ").length;
+    document.getElementById("statSum").innerText = orders.reduce((acc, o) => acc + (o.price || 0), 0) + " ₽";
+
+    document.getElementById("ordersTable").innerHTML = orders.map(o => `
+      <tr>
+        <td>${o.created_at}</td>
+        <td><span class="badge-type ${o.order_type === 'Покупка' ? 'type-buy' : 'type-pre'}">${o.order_type}</span></td>
+        <td><b>${o.customer_name}</b><br><a href="tel:${o.phone}" style="color:#0071e3; text-decoration:none;">${o.phone}</a></td>
+        <td><b>${o.product_name}</b> (${o.price} ₽)<br><small>Цвет: ${o.color}</small></td>
+        <td><b>${o.payment_method || 'Наличными'}</b></td>
+        <td>${o.comment || '—'}</td>
+        <td>
+          <select onchange="updateStatus(${o.id}, this.value)" style="padding:5px; border-radius:6px;">
+            <option ${o.status==='Новый'?'selected':''}>Новый</option>
+            <option ${o.status==='Ждёт проверки оплаты'?'selected':''}>Ждёт проверки оплаты</option>
+            <option ${o.status==='Оплачен'?'selected':''}>Оплачен</option>
+            <option ${o.status==='Связался'?'selected':''}>Связался</option>
+            <option ${o.status==='Выдан'?'selected':''}>Выдан</option>
+            <option value="DELETE">Удалить</option>
+          </select>
+        </td>
+      </tr>
+    `).join("");
+
+    document.getElementById("adminSerialsList").innerHTML = data.serials.map(s =>
+      `<span style="display:inline-block; background:#f5f5f7; padding:4px 8px; border-radius:6px; margin:3px;">
+        <b>${s.code}</b> — ${s.info}
+        <a href="#" onclick="delSerial('${s.code}'); return false;" style="color:#d70015; text-decoration:none; margin-left:4px;">×</a>
+      </span>`
+    ).join("");
+  }
+
+  async function saveProduct(id) {
+    const stock = document.getElementById("st_" + id).value;
+    const preorder_left = document.getElementById("pr_" + id).value;
+    await fetch("/api/admin/update_product", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: savedPin, product_id: id, stock, preorder_left})
+    });
+    await refreshAdmin();
+    await loadProducts();
+  }
+
+  async function addSerial() {
+    const code = document.getElementById("newSerialCode").value.trim();
+    const info = document.getElementById("newSerialInfo").value.trim();
+    if (!code) return;
+    await fetch("/api/admin/serial", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: savedPin, action: "add", code, info})
+    });
+    document.getElementById("newSerialCode").value = "";
+    document.getElementById("newSerialInfo").value = "";
+    await refreshAdmin();
+  }
+
+  async function delSerial(code) {
+    await fetch("/api/admin/serial", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: savedPin, action: "delete", code})
+    });
+    await refreshAdmin();
+  }
+
+  async function updateStatus(id, status) {
+    await fetch("/api/admin/order_status", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({pin: savedPin, order_id: id, status})
+    });
+    await refreshAdmin();
+  }
+
+  // Сразу рисуем все 4 карточки при загрузке страницы
+  renderProducts(productsCache);
+  loadProducts();
+  setInterval(() => {
+    loadProducts();
+    if (savedPin) refreshAdmin();
+  }, 5000);
+</script>
+</body>
+</html>
