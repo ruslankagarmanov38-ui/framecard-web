@@ -7,6 +7,7 @@ app = Flask(__name__)
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 DB_PATH = os.environ.get("DB_PATH", "framecard.db")
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "2026")
+PAYMENT_INFO = os.environ.get("PAYMENT_INFO", "Перевод по СБП: уточните номер в чате или при получении")
 
 USE_PG = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("postgresql://")
 if USE_PG:
@@ -79,11 +80,19 @@ def init_db():
             product_name TEXT NOT NULL,
             price INTEGER NOT NULL,
             color TEXT NOT NULL,
+            payment_method TEXT DEFAULT 'Наличными',
             comment TEXT,
             status TEXT DEFAULT 'Новый',
             created_at TEXT NOT NULL
         )
     """)
+    # Добавляем колонку payment_method в существующую таблицу, если её ещё нет
+    try:
+        execute(conn, "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Наличными'")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+
     execute(conn, """
         CREATE TABLE IF NOT EXISTS serials (
             code TEXT PRIMARY KEY,
@@ -118,7 +127,7 @@ init_db()
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", payment_info=PAYMENT_INFO)
 
 @app.route("/api/products", methods=["GET"])
 def api_products():
@@ -135,6 +144,7 @@ def api_order():
     name = (data.get("customer_name") or "").strip()
     phone = (data.get("phone") or "").strip()
     color = (data.get("color") or "").strip()
+    payment_method = (data.get("payment_method") or "Наличными").strip()
     comment = (data.get("comment") or "").strip()
 
     if not all([product_id, name, phone]):
@@ -157,11 +167,13 @@ def api_order():
             return jsonify({"ok": False, "error": "Места на предзаказ этой модели закончились."}), 400
         execute(conn, "UPDATE products SET preorder_left = preorder_left - 1 WHERE id = ?", (product_id,))
 
+    initial_status = "Ждёт проверки оплаты" if payment_method == "Онлайн (СБП)" else "Новый"
+
     execute(
         conn,
-        """INSERT INTO orders (order_type, customer_name, phone, product_id, product_name, price, color, comment, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (order_type, name, phone, product_id, prod["name"], prod["price"], color or "Стандарт", comment, datetime.now().strftime("%d.%m %H:%M"))
+        """INSERT INTO orders (order_type, customer_name, phone, product_id, product_name, price, color, payment_method, comment, status, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (order_type, name, phone, product_id, prod["name"], prod["price"], color or "Стандарт", payment_method, comment, initial_status, datetime.now().strftime("%d.%m %H:%M"))
     )
     conn.commit()
     conn.close()
